@@ -1,5 +1,6 @@
 import numpy as np
 import logging
+from typing import List
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from rdkit import Chem
@@ -16,12 +17,14 @@ class LogRequest(BaseModel):
 class LogLevelRequest(BaseModel):
     level: str
 
+# Function to determine the likelihood of a given prediction based on the probability score
 def get_likelihood(probability: float) -> str:
     if probability >= 70: return "Most likely hepatotoxic"
     elif probability >= 50: return "Likely hepatotoxic"
-    elif probability >= 30: return "Likely not hepatoxic"
+    elif probability >= 30: return "Likely not hepatotoxic"
     else: return "Most likely not hepatotoxic"
 
+# Function to check if the input SMILES is valid
 def is_valid_smiles(smiles: str) -> bool:
     return Chem.MolFromSmiles(smiles) is not None
 
@@ -57,8 +60,8 @@ def predict_single(request: SMILESRequest, app_request: Request):
         logger.error(f"Prediction Error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}") 
 
-# Endpoint used to predict hepatotoxicity for a list of SMILES strings.
-@router.post("/predict/batch", response_model=list[PredictionResponse])
+# Endpoint used to predict hepatotoxicity for a list of SMILES strings (Inactive at present).
+@router.post("/predict/batch", response_model=List[PredictionResponse])
 def predict_batch(request: BatchSMILESRequest, app_request: Request):
     model = app_request.app.state.model
     if model is None:

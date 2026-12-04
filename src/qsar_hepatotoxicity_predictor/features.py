@@ -3,8 +3,8 @@ import numpy as np
 from rdkit import Chem
 from rdkit.Chem import rdFingerprintGenerator
 
+# Define a function to generate Morgan fingerprints from a list of SMILES strings
 def get_morgan_fingerprint(smiles_input, radius: int = 2, n_bits: int = 2048):
-    """Generates the Morgan Fingerprints (ECFP4) from SMILES."""
     if isinstance(smiles_input, str):
         smiles_list = [smiles_input]
     else:

@@ -10,8 +10,8 @@ from sklearn.model_selection import train_test_split
 from qsar_hepatotoxicity_predictor.data import load_dataset, split_data
 from qsar_hepatotoxicity_predictor.features import get_morgan_fingerprint
 
+# Builds a Soft Voting Meta Learner from base classification models
 def build_meta_learner() -> VotingClassifier:
-    """Builds a Soft Voting Meta-Learner using different Classification models."""
     base_models = [
         "rf", RandomForestClassifier(random_state=42),
         "knn", KNeighborsClassifier(n_neighbors=5, metric='euclidean'),
@@ -21,8 +21,8 @@ def build_meta_learner() -> VotingClassifier:
 
     return VotingClassifier(estimators=base_models, voting='soft')
 
+# Main function to run the training pipeline
 def training_pipeline(data_path: str, model_save_path: str):
-    """Trains the Tox Khan dataset using a Soft Voting Meta-Learner."""
     # Load Data
     df = load_dataset(data_path)
     X_smiles, y = split_data(df)

@@ -1,13 +1,23 @@
 FROM python:3.14-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.12.17 /uv /uvx /bin/
+RUN apt-get update && apt-get install -y supervisor && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-COPY . /app
+RUN pip install --no-cache-dir uv
 
-RUN uv sync --frozen --no-cache
+COPY pyproject.toml uv.lock ./
 
-EXPOSE 8000
+RUN uv sync --frozen --no-dev --no-install-project
 
-CMD ["uv", "run", "fastapi", "run", "src/qsar_hepatotoxicity_predictor/api/main.py", "--port", "8000"]
+COPY . .
+
+COPY models/ /app/models/
+
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+ENV PYTHONPATH=/app/
+
+EXPOSE 8000 8551
+
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

@@ -4,15 +4,16 @@ import joblib
 from contextlib import asynccontextmanager
 from qsar_hepatotoxicity_predictor.api.routes import router
 
+# Set up logging configuration
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers= [
-        logging.FileHandler('app.log'),
         logging.StreamHandler()
     ]
 )
 
+# Create a lifespan context manager to load the model during application startup and shutdown
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -24,6 +25,7 @@ async def lifespan(app: FastAPI):
     yield
     logging.info("Shutting down API")
 
+# Create an instance of the FastAPI application
 app = FastAPI(
     title="QSAR Hepatotoxicity Predictor",
     description="API for predicting the potential hepatotoxicity of molecules using SMILES string",
@@ -31,4 +33,5 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Create a router to handle API endpoints
 app.include_router(router)
